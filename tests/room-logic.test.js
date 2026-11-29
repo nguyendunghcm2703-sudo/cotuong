@@ -149,6 +149,19 @@ test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
   assert.equal(d.game.history.length, 0);
 });
 
+test('Câu nhắn nhanh: chỉ người chơi, mã hợp lệ, không lưu gì vào phòng', () => {
+  const d = twoPlayers();
+  const before = JSON.stringify(d);
+  const ok = handle(d, 'r', { t: 'chat', k: 2 });
+  assert.deepEqual(ok.events, [{ t: 'chat', by: 'r', k: 2 }]);
+  assert.equal(ok.changed, false);
+  assert.equal(JSON.stringify(d), before);
+  for (const k of [-1, 7, 1.5, '1', undefined, null]) {
+    assert.equal(handle(d, 'b', { t: 'chat', k }).error, 'bad_chat');
+  }
+  assert.equal(handle(d, 'spectator', { t: 'chat', k: 0 }).error, 'spectator');
+});
+
 test('Dữ liệu phòng sống sót qua JSON (như khi lưu vào storage rồi đọc lại)', () => {
   const d = twoPlayers();
   move(d, 'r', 'h2e2');

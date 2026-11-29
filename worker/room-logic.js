@@ -81,6 +81,8 @@ export function snapshot(data, role, online) {
 
 const isCell = (n) => Number.isInteger(n) && n >= 0 && n < 90;
 
+export const CHAT_COUNT = 7; // số câu nhắn nhanh (nội dung nằm ở phía giao diện)
+
 // Xử lý một tin nhắn từ người chơi. Trả về:
 //   events:  các tin cần gửi cho mọi người trong phòng ({t:'snapshot'} = gửi lại toàn bộ trạng thái)
 //   changed: dữ liệu phòng đã đổi (cần lưu)
@@ -174,6 +176,14 @@ export function handle(data, role, msg) {
       out.changed = true;
       out.events.push({ t: 'draw_declined' });
       return out;
+
+    case 'chat': {
+      // Câu nhắn nhanh: chỉ nhận mã câu (0..CHAT_COUNT-1), không lưu lịch sử, chuyển tiếp cho cả phòng.
+      if (!seated) return fail('spectator');
+      if (!Number.isInteger(msg.k) || msg.k < 0 || msg.k >= CHAT_COUNT) return fail('bad_chat');
+      out.events.push({ t: 'chat', by: role, k: msg.k });
+      return out;
+    }
 
     case 'rematch':
       if (!seated) return fail('spectator');
