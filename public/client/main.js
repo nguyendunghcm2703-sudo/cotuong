@@ -63,9 +63,24 @@ const isSeated = () => mySide === 'r' || mySide === 'b';
 function isSmallScreen() {
   return window.matchMedia('(max-width: 600px), (max-height: 520px)').matches;
 }
+// Màn hình rộng (PC, máy tính bảng ngang): thanh nút xếp thành cột bên phải, cạnh khay quân bị ăn,
+// và bàn cờ chỉ dùng phần còn lại để nút không đè lên bàn cờ.
+function isWideScreen() {
+  return !isSmallScreen() && window.matchMedia('(min-width: 860px)').matches;
+}
+function applySideUi() {
+  const on = isWideScreen() && !uiHidden;
+  if (document.body.classList.contains('side-ui') === on) return;
+  document.body.classList.toggle('side-ui', on);
+  // khung vẽ vừa đổi kích thước: báo cho bàn cờ tự co lại
+  requestAnimationFrame(() => {
+    window.dispatchEvent(new Event('resize'));
+  });
+}
 function applySmall() {
   document.body.classList.toggle('small', isSmallScreen());
   document.body.classList.toggle('more-open', moreOpen);
+  applySideUi();
   $('btnMore').setAttribute('aria-expanded', String(moreOpen));
   $('btnMore').textContent = moreOpen ? '✕ Thu gọn' : '⋯ Thêm';
 }
@@ -265,7 +280,7 @@ function updateInsets() {
   {
     top = Math.max(bottomOf('hud'), mode === 'online' ? bottomOf('roomBar') : 0);
     if (top) top += 6;
-    const tt = topOf('toolbar');
+    const tt = document.body.classList.contains('side-ui') ? window.innerHeight : topOf('toolbar');
     if (tt < window.innerHeight) bottom = window.innerHeight - tt + 6;
   }
   view.setInsets(top, bottom);
@@ -896,6 +911,7 @@ $('offerNo').addEventListener('click', () => {
 // ---------- ẩn/hiện menu và toàn màn hình ----------
 function applyUi() {
   $('toolbar').hidden = uiHidden;
+  applySideUi();
   $('btnMenu').textContent = uiHidden ? '☰' : '✕';
   $('btnMenu').setAttribute('aria-expanded', String(!uiHidden));
   updateInsets();
