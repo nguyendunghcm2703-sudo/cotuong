@@ -146,7 +146,22 @@ test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
   assert.equal(d.gameNo, 2);
   assert.equal(roleOf(d, A), 'b');
   assert.equal(roleOf(d, B), 'r');
+  assert.equal(d.startTurn, 'r', 'người thua ván trước được đổi sang Đỏ và đi trước');
+  assert.equal(d.game.turn, 'r');
   assert.equal(d.game.history.length, 0);
+});
+
+
+test('Chơi lại sau hòa: đổi bên để người chưa đi trước ở ván trước được đi trước', () => {
+  const d = twoPlayers();
+  handle(d, 'r', { t: 'draw_offer' });
+  handle(d, 'b', { t: 'draw_offer' });
+  assert.equal(d.over.winner, null);
+  handle(d, 'r', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(roleOf(d, B), 'r');
+  assert.equal(d.startTurn, 'r');
+  assert.equal(d.game.turn, 'r');
 });
 
 test('Câu nhắn nhanh: chỉ người chơi, mã hợp lệ, không lưu gì vào phòng', () => {

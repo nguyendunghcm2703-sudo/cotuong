@@ -113,6 +113,7 @@ export function createView(container) {
   let layout = 'tb';
   let insetTop = 0;
   let insetBottom = 0;
+  let fullBoard = false;
   let lastTray = { r: [], b: [] };
   let trayMeshes = { r: [], b: [] };
 
@@ -198,7 +199,7 @@ export function createView(container) {
 
   function fitAt(polar, azim) {
     const { w, h } = viewSize();
-    return fitView({ layout, w, h, top: insetTop, bottom: insetBottom, fov: camera.fov, polar, azim, rot: fitRot });
+    return fitView({ layout, w, h, top: insetTop, bottom: insetBottom, fov: camera.fov, polar, azim, rot: fitRot, boardOnly: fullBoard });
   }
 
   // Đặt camera theo trạng thái cam: vị trí, độ dời hình, giới hạn zoom.
@@ -532,6 +533,11 @@ export function createView(container) {
     resetCamera: () => resetCamera(true),
     topView,
     setQuality,
+    setFullBoard(flag) {
+      fullBoard = !!flag;
+      trayGroup.visible = !fullBoard;
+      placeCamera({ ...readCamera(), ratio: 1 });
+    },
     setInsets(top, bottom) {
       insetTop = Math.max(0, top | 0);
       insetBottom = Math.max(0, bottom | 0);
