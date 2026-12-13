@@ -1,7 +1,7 @@
 // Vòng chơi cờ tướng 3D: chơi online qua mã phòng, hoặc hai người chung một máy.
 // Online: server là nơi quyết định, client chỉ gửi nước đi và hiển thị những gì server xác nhận.
 
-import { createGame, legalMoves, applyMove, getResult, isInCheck, fromICCS } from '../shared/xiangqi.js';
+import { INITIAL_FEN, createGame, legalMoves, applyMove, getResult, isInCheck, fromICCS } from '../shared/xiangqi.js';
 import { createBestView } from './views.js';
 import { capturedFromHistory } from './tray.js';
 import { playClack, unlockAudio, setSoundEnabled, playPing } from './sound.js';
@@ -608,7 +608,9 @@ function applyOrientation(animate) {
 function loadSnapshot(m) {
   epoch += 1;
   clearTimeout(pendingTimer);
-  let g = createGame();
+  const firstTurn = m.firstTurn === 'b' ? 'b' : 'r';
+  const initialFen = INITIAL_FEN.replace(/ [wb]$/, firstTurn === 'r' ? ' w' : ' b');
+  let g = createGame(initialFen);
   try {
     for (const iccs of m.moves) g = applyMove(g, fromICCS(iccs));
   } catch (e) {
