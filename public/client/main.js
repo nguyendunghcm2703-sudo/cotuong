@@ -99,6 +99,16 @@ window.addEventListener('resize', () => {
   applySmall();
   requestAnimationFrame(updateInsets);
 });
+// iOS Safari/Android Chrome thay đổi vùng nhìn khi ẩn/hiện thanh trình duyệt.
+// Theo dõi visualViewport để canvas tính lại kích thước thật, không giữ chiều cao cũ.
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+      updateInsets();
+    });
+  });
+}
 
 function loadPrefs() {
   // màn hình nhỏ (điện thoại ngang): mặc định ẩn thanh nút để không che bàn cờ
