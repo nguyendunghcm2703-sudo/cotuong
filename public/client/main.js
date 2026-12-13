@@ -24,6 +24,8 @@ let flipped = false;
 let autoFlip = false;
 let sound = true;
 let lowQuality = false;
+let trayVisible = true;
+let trayVisibleUser = null;
 let uiHidden = false;
 let uiHiddenUser = null; // chỉ có giá trị khi người chơi tự bấm ẩn/hiện
 let moreOpen = false;
@@ -77,10 +79,19 @@ function applySideUi() {
     window.dispatchEvent(new Event('resize'));
   });
 }
+function applyResponsiveTray() {
+  const next = trayVisibleUser === null ? !isSmallScreen() : trayVisibleUser;
+  if (next === trayVisible) return;
+  trayVisible = next;
+  if (view && view.setTrayVisible) view.setTrayVisible(next);
+  renderToggles();
+}
+
 function applySmall() {
   document.body.classList.toggle('small', isSmallScreen());
   document.body.classList.toggle('more-open', moreOpen);
   applySideUi();
+  applyResponsiveTray();
   $('btnMore').setAttribute('aria-expanded', String(moreOpen));
   $('btnMore').textContent = moreOpen ? '✕ Thu gọn' : '⋯ Thêm';
 }
@@ -92,6 +103,7 @@ window.addEventListener('resize', () => {
 function loadPrefs() {
   // màn hình nhỏ (điện thoại ngang): mặc định ẩn thanh nút để không che bàn cờ
   uiHidden = isSmallScreen();
+  trayVisible = !isSmallScreen();
   try {
     const raw = localStorage.getItem('cotuong3d.prefs');
     if (!raw) return;
@@ -105,6 +117,10 @@ function loadPrefs() {
     }
     prefer2d = p.prefer2d === true;
     rotateOn = p.rotateOn === true;
+    if (typeof p.trayVisibleUser === 'boolean') {
+      trayVisibleUser = p.trayVisibleUser;
+      trayVisible = p.trayVisibleUser;
+    }
   } catch (e) {
     /* bỏ qua */
   }
@@ -113,7 +129,7 @@ function savePrefs() {
   try {
     localStorage.setItem(
       'cotuong3d.prefs',
-      JSON.stringify({ sound, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn })
+      JSON.stringify({ sound, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, trayVisibleUser })
     );
   } catch (e) {
     /* bỏ qua */
@@ -302,6 +318,7 @@ function attachView(v) {
   bindPointer(v);
   v.setQuality(lowQuality);
   v.setRotateEnabled(rotateOn);
+  v.setTrayVisible(trayVisible);
   v.setFlipped(flipped, false);
   syncView(cur());
   renderViewUi();
@@ -859,6 +876,8 @@ function maybeAiMove() {
 }
 
 function renderToggles() {
+  $('btnTray').textContent = `Khay quân: ${trayVisible ? 'hiện' : 'ẩn'}`;
+  $('btnTray').setAttribute('aria-pressed', String(trayVisible));
   $('btnAuto').textContent = `Tự lật: ${autoFlip ? 'bật' : 'tắt'}`;
   $('btnAuto').setAttribute('aria-pressed', String(autoFlip));
   $('btnSound').textContent = `Âm thanh: ${sound ? 'bật' : 'tắt'}`;
@@ -962,6 +981,13 @@ $('btnMenu').addEventListener('click', () => {
   uiHiddenUser = uiHidden;
   applyUi();
   savePrefs();
+});
+$('btnTray').addEventListener('click', () => {
+  trayVisible = !trayVisible;
+  trayVisibleUser = trayVisible;
+  if (view && view.setTrayVisible) view.setTrayVisible(trayVisible);
+  savePrefs();
+  renderToggles();
 });
 $('btnMore').addEventListener('click', () => {
   moreOpen = !moreOpen;
