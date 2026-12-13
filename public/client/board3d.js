@@ -111,6 +111,7 @@ export function createView(container) {
   const trayMat = new THREE.MeshStandardMaterial({ map: makeTrayTexture(renderer), roughness: 0.8 });
   const trayY = -BOARD_H + TRAY_H;
   let layout = 'tb';
+  let trayVisible = true;
   let insetTop = 0;
   let insetBottom = 0;
   let lastTray = { r: [], b: [] };
@@ -198,7 +199,7 @@ export function createView(container) {
 
   function fitAt(polar, azim) {
     const { w, h } = viewSize();
-    return fitView({ layout, w, h, top: insetTop, bottom: insetBottom, fov: camera.fov, polar, azim, rot: fitRot });
+    return fitView({ layout, w, h, top: insetTop, bottom: insetBottom, fov: camera.fov, polar, azim, rot: fitRot, showTray: trayVisible });
   }
 
   // Đặt camera theo trạng thái cam: vị trí, độ dời hình, giới hạn zoom.
@@ -536,6 +537,14 @@ export function createView(container) {
       insetTop = Math.max(0, top | 0);
       insetBottom = Math.max(0, bottom | 0);
       resize();
+    },
+    setTrayVisible(flag) {
+      const next = !!flag;
+      if (next === trayVisible) return;
+      const keep = readCamera();
+      trayVisible = next;
+      trayGroup.visible = next;
+      placeCamera(keep);
     },
     setRotateEnabled: (flag) => {
       controls.enableRotate = !!flag;
