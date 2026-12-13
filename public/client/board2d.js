@@ -228,8 +228,10 @@ export function createView(container) {
     }
 
     // quân trong khay và quân đang bay
-    for (const t of trayItems) if (!t.hidden) drawPiece(t, TRAY_SCALE, rot);
-    for (const f of flights) drawPiece(f, f.sc, rot);
+    if (trayVisible) {
+      for (const t of trayItems) if (!t.hidden) drawPiece(t, TRAY_SCALE, rot);
+      for (const f of flights) drawPiece(f, f.sc, rot);
+    }
 
     ctx.restore();
   }
