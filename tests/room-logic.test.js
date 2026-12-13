@@ -131,7 +131,7 @@ test('Hai bên cùng xin hòa thì hòa luôn', () => {
   assert.deepEqual(d.over, { winner: null, reason: 'draw-agreed' });
 });
 
-test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
+test('Chơi lại: cần cả hai đồng ý, giữ nguyên màu; người thua đi trước', () => {
   const d = twoPlayers();
   assert.equal(handle(d, 'r', { t: 'rematch' }).error, 'not_over');
   handle(d, 'b', { t: 'resign' });
@@ -144,9 +144,37 @@ test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
   assert.deepEqual(second.events, [{ t: 'snapshot' }]);
   assert.equal(d.over, null);
   assert.equal(d.gameNo, 2);
-  assert.equal(roleOf(d, A), 'b');
-  assert.equal(roleOf(d, B), 'r');
+  assert.equal(roleOf(d, A), 'r', 'người chơi A vẫn cầm Đỏ');
+  assert.equal(roleOf(d, B), 'b', 'người chơi B vẫn cầm Đen');
+  assert.equal(d.firstTurn, 'b', 'B thua nên được đi trước ván 2');
+  assert.equal(d.game.turn, 'b');
   assert.equal(d.game.history.length, 0);
+});
+
+
+test('Chơi lại: Đỏ thua thì Đỏ được đi trước ván sau, không đổi màu', () => {
+  const d = twoPlayers();
+  handle(d, 'r', { t: 'resign' }); // Đen thắng
+  handle(d, 'r', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(roleOf(d, A), 'r');
+  assert.equal(roleOf(d, B), 'b');
+  assert.equal(d.game.turn, 'r');
+});
+
+test('Chơi lại sau ván hòa: đổi người đi trước so với ván trước, giữ nguyên màu', () => {
+  const d = twoPlayers();
+  d.over = { winner: null, reason: 'draw-agreed' };
+  handle(d, 'r', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(roleOf(d, A), 'r');
+  assert.equal(roleOf(d, B), 'b');
+  assert.equal(d.game.turn, 'b');
+  assert.equal(d.firstTurn, 'b');
+  d.over = { winner: null, reason: 'draw-agreed' };
+  handle(d, 'r', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(d.game.turn, 'r', 'lượt đi trước tiếp tục luân phiên sau mỗi ván hòa');
 });
 
 test('Câu nhắn nhanh: chỉ người chơi, mã hợp lệ, không lưu gì vào phòng', () => {
