@@ -11,6 +11,11 @@
 import { INITIAL_FEN, createGame, applyMove, getResult } from '../public/shared/xiangqi.js';
 
 const opp = (s) => (s === 'r' ? 'b' : 'r');
+// Tương thích cả dữ liệu phòng cũ chưa lưu firstTurn.
+function getFirstTurn(data) {
+  if (data.firstTurn === 'r' || data.firstTurn === 'b') return data.firstTurn;
+  return data.game.history.length % 2 === 0 ? data.game.turn : opp(data.game.turn);
+}
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 export const isValidId = (id) => typeof id === 'string' && ID_RE.test(id);
@@ -70,6 +75,7 @@ export function snapshot(data, role, online) {
     t: 'state',
     you: role,
     gameNo: data.gameNo,
+    firstTurn: getFirstTurn(data),
     seats: { r: !!data.seats.r, b: !!data.seats.b },
     online,
     turn: g.turn,
@@ -194,7 +200,8 @@ export function handle(data, role, msg) {
       if (data.rematch.r && data.rematch.b) {
         // Giữ nguyên màu quân. Người thua ván trước đi trước;
         // nếu hòa thì luân phiên người đi trước so với ván vừa rồi.
-        const nextFirst = data.over.winner ? opp(data.over.winner) : opp(data.firstTurn);
+        const previousFirst = getFirstTurn(data);
+        const nextFirst = data.over.winner ? opp(data.over.winner) : opp(previousFirst);
         data.firstTurn = nextFirst;
         const fen = INITIAL_FEN.replace(/ [wb]$/, nextFirst === 'r' ? ' w' : ' b');
         data.game = createGame(fen);
