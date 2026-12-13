@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, fromICCS, sq } from '../public/shared/xiangqi.js';
+import { INITIAL_FEN, createGame, fromICCS, sq } from '../public/shared/xiangqi.js';
 import { newRoomData, join, roleOf, snapshot, handle } from '../worker/room-logic.js';
 
 const A = 'aaaaaaaa1';
@@ -148,6 +148,7 @@ test('Chơi lại: cần cả hai đồng ý, giữ nguyên màu; người thua 
   assert.equal(roleOf(d, B), 'b', 'người chơi B vẫn cầm Đen');
   assert.equal(d.firstTurn, 'b', 'B thua nên được đi trước ván 2');
   assert.equal(d.game.turn, 'b');
+  assert.equal(snapshot(d, 'r', { r: true, b: true }).firstTurn, 'b', 'snapshot phải gửi lượt bắt đầu cho client');
   assert.equal(d.game.history.length, 0);
 });
 
@@ -175,6 +176,19 @@ test('Chơi lại sau ván hòa: đổi người đi trước so với ván trư
   handle(d, 'r', { t: 'rematch' });
   handle(d, 'b', { t: 'rematch' });
   assert.equal(d.game.turn, 'r', 'lượt đi trước tiếp tục luân phiên sau mỗi ván hòa');
+});
+
+
+
+test('Phòng cũ chưa có firstTurn: suy ra lượt bắt đầu trước khi luân phiên sau hòa', () => {
+  const d = twoPlayers();
+  d.game = createGame(INITIAL_FEN.replace(/ [wb]$/, ' b'));
+  delete d.firstTurn;
+  d.over = { winner: null, reason: 'draw-agreed' };
+  handle(d, 'r', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(d.firstTurn, 'r');
+  assert.equal(d.game.turn, 'r');
 });
 
 test('Câu nhắn nhanh: chỉ người chơi, mã hợp lệ, không lưu gì vào phòng', () => {
