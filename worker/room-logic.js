@@ -8,7 +8,10 @@
 //   drawOffer: null | 'r' | 'b'   (bên đang xin hòa)
 //   rematch:   { r: bool, b: bool }  (bên nào đã bấm "chơi lại")
 
-import { createGame, applyMove, getResult } from '../public/shared/xiangqi.js';
+import { createGame, applyMove, getResult, INITIAL_FEN } from '../public/shared/xiangqi.js';
+
+const initialTurn = 'r';
+const makeGame = (turn = initialTurn) => createGame(INITIAL_FEN.replace(/ w$/, turn === 'r' ? ' w' : ' b'));
 
 const opp = (s) => (s === 'r' ? 'b' : 'r');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -20,7 +23,8 @@ export function newRoomData() {
     v: 1,
     gameNo: 1,
     seats: { r: null, b: null },
-    game: createGame(),
+    game: makeGame(),
+    startTurn: initialTurn,
     over: null,
     drawOffer: null,
     rematch: { r: false, b: false },
@@ -72,6 +76,7 @@ export function snapshot(data, role, online) {
     seats: { r: !!data.seats.r, b: !!data.seats.b },
     online,
     turn: g.turn,
+    startTurn: data.startTurn || g.turn || initialTurn,
     moves: g.history.map((h) => h.iccs),
     over: data.over,
     drawOffer: data.drawOffer,
@@ -192,8 +197,12 @@ export function handle(data, role, msg) {
       out.changed = true;
       if (data.rematch.r && data.rematch.b) {
         // ván mới, đổi bên
+        const previous = data.over;
         data.seats = { r: data.seats.b, b: data.seats.r };
-        data.game = createGame();
+        // Sau khi đổi màu, người thua được xếp vào bên có quyền đi trước.
+        // Nếu hòa, giữ màu đi trước để người chơi còn lại (do đổi màu) được đi trước.
+        data.startTurn = previous.winner || data.startTurn || initialTurn;
+        data.game = makeGame(data.startTurn);
         data.over = null;
         data.drawOffer = null;
         data.rematch = { r: false, b: false };
