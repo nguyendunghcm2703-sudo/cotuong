@@ -38,6 +38,18 @@ test('Ca ảnh lỗi trước đó (điện thoại dọc, thanh nút 4 hàng): 
   assert.ok(bb.maxY - bb.minY <= h - top - bottom, 'cao vừa vùng trống');
 });
 
+test('Chế độ bàn rộng: ẩn khay giúp camera phóng bàn cờ lớn hơn', () => {
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const layout = layoutFor(w / h);
+    const args = { layout, w, h, top: 36, bottom: 0, polar: SEAT };
+    const withTray = fitView(args);
+    const boardOnly = fitView({ ...args, showTray: false });
+    assert.ok(boardOnly.distance < withTray.distance, 'ẩn khay phải cho phép camera tiến gần bàn cờ hơn');
+    const bb = projectBox(boxPoints(layout, 0.6, 0, false), { distance: boardOnly.distance, polar: SEAT, w, h });
+    assert.ok(bb.maxX - bb.minX <= w && bb.maxY - bb.minY <= h - 36);
+  }
+});
+
 test('Đổi góc ngang (azimuth) vẫn vừa khít', () => {
   for (const azim of [-0.8, 0.5, 0.9]) {
     const w = 844, h = 390;
