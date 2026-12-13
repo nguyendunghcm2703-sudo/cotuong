@@ -266,9 +266,8 @@ export function createView(container) {
   }
 
   let firstLayout = true;
-  function resize() {
+  function resizeWithCamera(keep) {
     const { w, h } = viewSize();
-    const keep = firstLayout ? { polar: SEAT_POLAR, azim: 0, ratio: 1 } : readCamera();
     firstLayout = false;
     renderer.setSize(w, h);
     camera.aspect = w / h;
@@ -280,6 +279,12 @@ export function createView(container) {
     }
     centerAssembly();
     placeCamera(keep);
+  }
+
+  function resize() {
+    const keep = firstLayout ? { polar: SEAT_POLAR, azim: 0, ratio: 1 } : readCamera();
+    firstLayout = false;
+    resizeWithCamera(keep);
   }
 
   // ---------- chất lượng ----------
@@ -534,9 +539,13 @@ export function createView(container) {
     topView,
     setQuality,
     setInsets(top, bottom) {
+      // Capture camera zoom against the OLD viewport before changing insets.
+      // Otherwise readCamera() measures it against the new fit and preserves an
+      // oversized ratio, leaving unused space on mobile when the HUD/menu hides.
+      const keep = readCamera();
       insetTop = Math.max(0, top | 0);
       insetBottom = Math.max(0, bottom | 0);
-      resize();
+      resizeWithCamera(keep);
     },
     setTrayVisible(flag) {
       const next = !!flag;
