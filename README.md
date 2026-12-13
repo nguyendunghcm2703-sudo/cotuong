@@ -39,7 +39,7 @@ Luật chiếu liên tục: bên chiếu liên tục bị xử thua (áp dụng 
 Nhập sai mã 5 lần thì bị khóa 5 phút (tính theo địa chỉ IP).
 
 Quân bị ăn được đặt ra khay đúng phía người đã ăn: quân Đỏ bị Đen ăn nằm phía Đen, quân Đen bị Đỏ ăn nằm phía Đỏ
-(màn dọc: khay trên và dưới bàn; màn ngang: hai khay xếp chồng ở cột bên phải). Nút **Xoay** mặc định khóa: bật lên mới kéo để xoay camera,
+(màn dọc: khay trên và dưới bàn; màn ngang: hai khay xếp chồng ở cột bên phải). Trên điện thoại, khay quân mặc định ẩn để bàn cờ phóng lớn chiếm vùng màn hình; có thể bật lại trong **⋯ Thêm → Khay quân**. Lựa chọn được lưu trên thiết bị. Nút **Xoay** mặc định khóa: bật lên mới kéo để xoay camera,
 nhờ vậy chạm trượt quân không làm xoay bàn. **Chế độ: 3D/2D** đổi giữa 3D và 2D nhìn từ trên
 (máy không hỗ trợ 3D tự dùng 2D). Nút ☰/✕ ở góc phải ẩn hoặc hiện thanh nút (trên điện thoại mặc định ẩn; khi mở, các nút phụ nằm trong **⋯ Thêm**).
 Camera giữ nguyên góc đang chọn khi ẩn/hiện menu hay xoay màn hình; chỉ nút **Góc ngồi** mới đưa về góc ngồi.
