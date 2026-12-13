@@ -8,7 +8,7 @@
 //   drawOffer: null | 'r' | 'b'   (bên đang xin hòa)
 //   rematch:   { r: bool, b: bool }  (bên nào đã bấm "chơi lại")
 
-import { createGame, applyMove, getResult } from '../public/shared/xiangqi.js';
+import { INITIAL_FEN, createGame, applyMove, getResult } from '../public/shared/xiangqi.js';
 
 const opp = (s) => (s === 'r' ? 'b' : 'r');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -19,6 +19,7 @@ export function newRoomData() {
   return {
     v: 1,
     gameNo: 1,
+    firstTurn: 'r',
     seats: { r: null, b: null },
     game: createGame(),
     over: null,
@@ -191,9 +192,12 @@ export function handle(data, role, msg) {
       data.rematch[role] = true;
       out.changed = true;
       if (data.rematch.r && data.rematch.b) {
-        // ván mới, đổi bên
-        data.seats = { r: data.seats.b, b: data.seats.r };
-        data.game = createGame();
+        // Giữ nguyên màu quân. Người thua ván trước đi trước;
+        // nếu hòa thì luân phiên người đi trước so với ván vừa rồi.
+        const nextFirst = data.over.winner ? opp(data.over.winner) : opp(data.firstTurn);
+        data.firstTurn = nextFirst;
+        const fen = INITIAL_FEN.replace(/ [wb]$/, nextFirst === 'r' ? ' w' : ' b');
+        data.game = createGame(fen);
         data.over = null;
         data.drawOffer = null;
         data.rematch = { r: false, b: false };
