@@ -296,3 +296,19 @@ body.side-ui #toolbar button { width: 100%; text-align: center; }
 body.side-ui #btnMore { display: none; }
 body.side-ui #moreGroup { display: contents; }
 body.side-ui #chatPanel { left: calc(50% - 98px); bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+
+/* Mobile/PWA: dùng chiều cao viewport động để lấp kín vùng ứng dụng thực tế. */
+html, body { min-height: 100%; }
+#stage { height: 100vh; height: 100dvh; }
+@supports (height: 100svh) {
+  body.small #stage { height: 100dvh; }
+}
+body.standalone #stage {
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+body.standalone #hud { top: calc(6px + env(safe-area-inset-top)); }
+body.standalone #btnMenu { top: calc(6px + env(safe-area-inset-top)); }
