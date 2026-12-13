@@ -28,6 +28,7 @@ let uiHidden = false;
 let uiHiddenUser = null; // chỉ có giá trị khi người chơi tự bấm ẩn/hiện
 let moreOpen = false;
 let prefer2d = false;
+let fullBoard = false;
 let rotateOn = false;
 let slowHinted = false;
 let switching = false;
@@ -104,6 +105,7 @@ function loadPrefs() {
       uiHidden = p.uiHiddenUser;
     }
     prefer2d = p.prefer2d === true;
+    fullBoard = p.fullBoard === true;
     rotateOn = p.rotateOn === true;
   } catch (e) {
     /* bỏ qua */
@@ -113,7 +115,7 @@ function savePrefs() {
   try {
     localStorage.setItem(
       'cotuong3d.prefs',
-      JSON.stringify({ sound, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn })
+      JSON.stringify({ sound, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, fullBoard })
     );
   } catch (e) {
     /* bỏ qua */
@@ -301,6 +303,7 @@ function attachView(v) {
   v.onContextLost = handleLost;
   bindPointer(v);
   v.setQuality(lowQuality);
+  v.setFullBoard(fullBoard);
   v.setRotateEnabled(rotateOn);
   v.setFlipped(flipped, false);
   syncView(cur());
@@ -865,6 +868,8 @@ function renderToggles() {
   $('btnSound').setAttribute('aria-pressed', String(sound));
   $('btnQuality').textContent = `Đồ họa: ${lowQuality ? 'thấp' : 'cao'}`;
   $('btnQuality').setAttribute('aria-pressed', String(lowQuality));
+  $('btnWide').textContent = `Bàn lớn: ${fullBoard ? 'bật' : 'tắt'}`;
+  $('btnWide').setAttribute('aria-pressed', String(fullBoard));
 }
 
 $('btnNew').addEventListener('click', newGame);
@@ -1010,6 +1015,12 @@ $('btnRotate').addEventListener('click', () => {
 });
 $('btnSeat').addEventListener('click', () => view.resetCamera());
 $('btnTop').addEventListener('click', () => view.topView());
+$('btnWide').addEventListener('click', () => {
+  fullBoard = !fullBoard;
+  view.setFullBoard(fullBoard);
+  savePrefs();
+  renderToggles();
+});
 $('btnSound').addEventListener('click', () => {
   sound = !sound;
   setSoundEnabled(sound);
