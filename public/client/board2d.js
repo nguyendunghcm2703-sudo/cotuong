@@ -55,6 +55,7 @@ export function createView(container) {
   let H = 1;
   let dpr = 1;
   let layout = 'tb';
+  let trayVisible = true;
   let scale = 30;
   let insetTop = 0;
   let insetBottom = 0;
@@ -81,7 +82,9 @@ export function createView(container) {
 
   function layoutNow() {
     layout = layoutFor(W / H);
-    const b = layoutBox(layout);
+    const b = trayVisible
+      ? layoutBox(layout)
+      : { minX: -BOARD_W / 2, maxX: BOARD_W / 2, minZ: -BOARD_D / 2, maxZ: BOARD_D / 2 };
     const availH = Math.max(80, H - insetTop - insetBottom);
     scale = Math.max(8, Math.min((W - 16) / (b.maxX - b.minX), (availH - 16) / (b.maxZ - b.minZ)));
     cy = insetTop + availH / 2;
@@ -169,11 +172,11 @@ export function createView(container) {
     ctx.translate(W / 2, cy);
     ctx.scale(scale, scale);
     ctx.rotate(angle);
-    const bc = boxCenter(layout);
+    const bc = trayVisible ? boxCenter(layout) : { x: 0, z: 0 };
     ctx.translate(-bc.x, -bc.z);
 
-    // khay
-    for (const side of ['r', 'b']) {
+    // Khay quân bị ăn (có thể ẩn để bàn cờ chiếm toàn bộ màn hình điện thoại).
+    if (trayVisible) for (const side of ['r', 'b']) {
       const b = trayBase(side, layout);
       ctx.fillStyle = trayPattern;
       ctx.save();
@@ -365,7 +368,7 @@ export function createView(container) {
     const py = (clientY - rect.top - cy) / scale;
     const c = Math.cos(-angle);
     const s = Math.sin(-angle);
-    const bc = boxCenter(layout);
+    const bc = trayVisible ? boxCenter(layout) : { x: 0, z: 0 };
     return worldToCell(px * c - py * s + bc.x, px * s + py * c + bc.z);
   }
 
@@ -373,7 +376,7 @@ export function createView(container) {
   canvas.__cellToClient = (row, col) => {
     const rect = canvas.getBoundingClientRect();
     const w = cellToWorld(row, col);
-    const bc = boxCenter(layout);
+    const bc = trayVisible ? boxCenter(layout) : { x: 0, z: 0 };
     const x = w.x - bc.x;
     const z = w.z - bc.z;
     const c = Math.cos(angle);
@@ -419,6 +422,13 @@ export function createView(container) {
     topView() {},
     setQuality() {},
     setRotateEnabled() {},
+    setTrayVisible(flag) {
+      const next = !!flag;
+      if (next === trayVisible) return;
+      trayVisible = next;
+      layoutNow();
+      dirty = true;
+    },
     setInsets(top, bottom) {
       insetTop = Math.max(0, top | 0);
       insetBottom = Math.max(0, bottom | 0);
