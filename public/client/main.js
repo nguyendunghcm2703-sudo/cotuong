@@ -24,7 +24,7 @@ let flipped = false;
 let autoFlip = false;
 let sound = true;
 let lowQuality = false;
-let trayVisible = true;
+let trayVisible = false;
 let trayVisibleUser = null;
 let uiHidden = false;
 let uiHiddenUser = null; // chỉ có giá trị khi người chơi tự bấm ẩn/hiện
@@ -80,7 +80,7 @@ function applySideUi() {
   });
 }
 function applyResponsiveTray() {
-  const next = trayVisibleUser === null ? !isSmallScreen() : trayVisibleUser;
+  const next = trayVisibleUser === null ? false : trayVisibleUser;
   if (next === trayVisible) return;
   trayVisible = next;
   if (view && view.setTrayVisible) view.setTrayVisible(next);
@@ -113,7 +113,7 @@ if (window.visualViewport) {
 function loadPrefs() {
   // màn hình nhỏ (điện thoại ngang): mặc định ẩn thanh nút để không che bàn cờ
   uiHidden = isSmallScreen();
-  trayVisible = !isSmallScreen();
+  trayVisible = false;
   try {
     const raw = localStorage.getItem('cotuong3d.prefs');
     if (!raw) return;
